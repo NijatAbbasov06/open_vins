@@ -1,0 +1,35 @@
+%YAML:1.0
+# Camera calibration for the ALTO helicopter dataset (single nadir camera).
+#
+# ALTO's GPR-competition subset ships no calibration, so these intrinsics were
+# recovered from the imagery itself:
+#
+#   Consecutive query frames are 2.73 m apart on the ground (from query.csv).
+#   Cross-correlating them gives a median shift of 4.36 px, so
+#       GSD = 2.73 / 4.36 = 0.626 m/px
+#   The helicopter flew at ~257 m above ground (523 m ellipsoidal altitude,
+#   minus ~266 m of Ohio terrain), and for a nadir camera
+#       fx = altitude / GSD = 257 / 0.626 = 410 px
+#
+# cx, cy are the centre of the 500x500 crops. Distortion is zero: the crops are
+# central and there is no calibration target to recover it from.
+#
+# T_imu_cam is identity because the trajectory handed to the simulator IS the
+# camera pose (query.csv stores camera orientation), so the camera and IMU
+# frames are treated as coincident.
+#
+# Only cam0 is defined - estimator_config.yaml sets max_cameras: 1.
+
+cam0:
+  T_imu_cam: #rotation from camera to IMU R_CtoI, position of camera in IMU p_CinI
+    - [1.0, 0.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0, 0.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+  cam_overlaps: []
+  camera_model: pinhole
+  distortion_coeffs: [0.0, 0.0, 0.0, 0.0]
+  distortion_model: radtan
+  intrinsics: [410.0, 410.0, 250.0, 250.0] #fu, fv, cu, cv
+  resolution: [500, 500]
+  rostopic: /cam0/image_raw

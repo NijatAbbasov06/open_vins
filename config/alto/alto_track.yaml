@@ -1,0 +1,14 @@
+%YAML:1.0
+verbosity: "INFO"
+
+num_pts: 500            # max features tracked at once
+num_aruco: 1024         # unused (no aruco markers), but parsed
+clone_states: 11        # how many frames of history to draw trails for
+fast_threshold: 5       # LOWERED from 10 — your images are dark
+grid_x: 5               # split image into 5x5 cells, detect in each
+grid_y: 5               #   -> forces even spatial spread
+min_px_dist: 15         # minimum pixel gap between two features
+knn_ratio: 0.70         # unused by KLT (descriptor matching only)
+do_downsizing: false
+use_stereo: false       # you have one camera
+histogram_method: "CLAHE"   # contrast equalization - important here

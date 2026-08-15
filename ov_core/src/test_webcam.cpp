@@ -150,10 +150,14 @@ int main(int argc, char **argv) {
   //===================================================================================
   //===================================================================================
 
-  // Open the first webcam (0=laptop cam, 1=usb device)
+  // Open the video source: argv[2] if given (video file, or an image sequence
+  // pattern such as "/path/%06d.png"), otherwise fall back to the webcam
+  // (0=laptop cam, 1=usb device).
   cv::VideoCapture cap;
-  if (!cap.open(0)) {
-    PRINT_ERROR(RED "Unable to open a webcam feed!\n" RESET);
+  std::string source = (argc > 2) ? std::string(argv[2]) : std::string("0");
+  bool opened = (source == "0") ? cap.open(0) : cap.open(source);
+  if (!opened) {
+    PRINT_ERROR(RED "Unable to open video source: %s\n" RESET, source.c_str());
     return EXIT_FAILURE;
   }
 

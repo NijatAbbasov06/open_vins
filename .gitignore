@@ -8,3 +8,12 @@ doxgen_generated
 *.swo
 doc
 .vscode
+
+# ---- added for this project ----
+# Recorded trajectories and evaluation output belong with the results, not here.
+results/
+*.pyc
+__pycache__/
+# Reports and presentations stay off GitHub.
+*.pdf
+*.pptx

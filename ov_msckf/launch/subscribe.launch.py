@@ -13,7 +13,7 @@ launch_args = [
         name="ov_enable", default_value="true", description="enable OpenVINS node"
     ),
     DeclareLaunchArgument(
-        name="rviz_enable", default_value="false", description="enable rviz node"
+        name="rviz_enable", default_value="true", description="enable rviz node"
     ),
     DeclareLaunchArgument(
         name="config",
@@ -44,7 +44,31 @@ launch_args = [
         name="save_total_state",
         default_value="false",
         description="record the total state with calibration and features to a txt file",
-    )
+    ),
+    DeclareLaunchArgument(
+        name="path_gt",
+        default_value="",
+        description="groundtruth trajectory to plot against, ASL csv format "
+                    "(e.g. ov_data/euroc_mav/MH_01_easy.csv). Empty = no groundtruth.",
+    ),
+    DeclareLaunchArgument(
+        name="filepath_est",
+        default_value="",
+        description="where save_total_state writes the estimate. Give an ABSOLUTE path - "
+                    "OpenVINS calls create_directories() on the parent, which fails on a "
+                    "bare filename. Empty = leave the parameter unset.",
+    ),
+    DeclareLaunchArgument(
+        name="filepath_std",
+        default_value="",
+        description="where save_total_state writes the state deviations. Absolute path.",
+    ),
+    DeclareLaunchArgument(
+        name="filepath_gt",
+        default_value="",
+        description="where save_total_state writes the interpolated groundtruth. "
+                    "Only used when path_gt is also given. Absolute path.",
+    ),
 ]
 
 def launch_setup(context):
@@ -74,19 +98,28 @@ def launch_setup(context):
                         config_path)
                     )
             ]
+    # ROS2Visualizer reads "path_gt" via node->get_parameter and loads it with
+    # DatasetReader::load_gt_file, which exits the process if the file cannot be
+    # opened. So only pass the parameter when the user actually supplied one -
+    # otherwise an empty default would abort every run without groundtruth.
+    node1_params = [
+        {"verbosity": LaunchConfiguration("verbosity")},
+        {"use_stereo": LaunchConfiguration("use_stereo")},
+        {"max_cameras": LaunchConfiguration("max_cameras")},
+        {"save_total_state": LaunchConfiguration("save_total_state")},
+        {"config_path": config_path},
+    ]
+    path_gt = LaunchConfiguration("path_gt").perform(context)
+    if path_gt:
+        node1_params.append({"path_gt": path_gt})
+
     node1 = Node(
         package="ov_msckf",
         executable="run_subscribe_msckf",
         condition=IfCondition(LaunchConfiguration("ov_enable")),
         namespace=LaunchConfiguration("namespace"),
         output='screen',
-        parameters=[
-            {"verbosity": LaunchConfiguration("verbosity")},
-            {"use_stereo": LaunchConfiguration("use_stereo")},
-            {"max_cameras": LaunchConfiguration("max_cameras")},
-            {"save_total_state": LaunchConfiguration("save_total_state")},
-            {"config_path": config_path},
-        ],
+        parameters=node1_params,
     )
 
     node2 = Node(
